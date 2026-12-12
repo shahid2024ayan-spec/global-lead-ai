@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "GlobalLead AI",
+    "slug": "global-lead-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "globalleadai",
+    "android": {
+      "package": "com.globalleadai.app",
+      "versionCode": 1,
+      "permissions": ["INTERNET", "POST_NOTIFICATIONS"]
+    },
+    "plugins": [],
+    "extra": {
+      "apiBaseUrl": "https://YOUR_API_HOST/api"
+    }
+  }
+}
