@@ -41,3 +41,4 @@ export default function ProfileSettings() {
     </form>
     <div className="profile-security-row"><div><strong>Session security</strong><p>Your session is stored by Supabase Auth and refreshed automatically.</p></div><button className="secondary-button" type="button" onClick={() => signOut().catch(err => setError(err.message))}>Sign out</button></div>
   </section>
+}
