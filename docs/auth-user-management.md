@@ -15,8 +15,9 @@ The existing Supabase project must be active before these steps can be verified.
 3. Set the Site URL to the deployed web origin.
 4. Add the deployed web origin and globalleadai://auth/reset-password to Authentication > URL Configuration > Redirect URLs.
 5. Confirm the existing public.profiles table has id, display_name, and timezone columns and its own-row SELECT/INSERT/UPDATE policies.
-6. Apply supabase/migrations/202612120001_auth_user_management.sql once after checking the live schema.
-7. Ensure public.user_roles is exposed only if a future client feature needs its read-only API. Never grant client INSERT/UPDATE/DELETE.
+6. In Settings > API > Data API, verify the required public tables (especially public.profiles) are exposed to the Data API; newer Supabase projects may not expose newly created public tables automatically.
+7. Apply supabase/migrations/202612120001_auth_user_management.sql once after checking the live schema.
+8. Ensure public.user_roles is exposed only if a future client feature needs its read-only API. Never grant client INSERT/UPDATE/DELETE.
 
 ## Environment variables
 Web: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
