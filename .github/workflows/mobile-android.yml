@@ -1,0 +1,30 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/native-platform-foundation]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build Android APK with EAS
+        run: |
+          npm install -g eas-cli
+          eas build --platform android --profile preview --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
