@@ -1,0 +1,24 @@
+name: API CI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/native-platform-foundation]
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api-ci.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Compile NestJS API
+        run: npm run build
