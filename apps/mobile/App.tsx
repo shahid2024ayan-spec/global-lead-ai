@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './src/AuthScreen';
 import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 
+// Authenticated profile and reset-link entry point for the Expo client.
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
