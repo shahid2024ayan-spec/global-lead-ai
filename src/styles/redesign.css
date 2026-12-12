@@ -145,3 +145,20 @@ form{gap:13px;margin-top:22px}
  .system-status{display:none}.hero-discovery-button{min-height:40px}
 }
 @media(max-width:390px){.hero-orb{display:none}.welcome-row h1{font-size:34px}.metric-grid{grid-template-columns:1fr 1fr}.business-list-actions .candidate-save-button{font-size:9px;padding:0 8px}}
+
+/* Module 02 — account management */
+.auth-text-button{display:block;margin:12px auto 0;padding:7px 10px;border:0;background:transparent;color:#8ce9dc;font:600 11px 'DM Sans';cursor:pointer}
+.auth-text-button:hover{text-decoration:underline}
+.profile-settings-card{max-width:760px;margin:0 0 22px;padding:23px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(18,31,50,.98),rgba(13,24,40,.98))}
+.theme-light .profile-settings-card{background:#fff}
+.profile-account-email{display:flex;flex-direction:column;gap:5px;margin:17px 0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.profile-account-email span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.profile-account-email strong{font-size:12px;color:var(--text);font-weight:700}
+.profile-settings-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.profile-settings-form .primary-button,.profile-settings-form .auth-message{grid-column:1/-1;justify-self:start}
+.profile-settings-form .field input{width:100%;box-sizing:border-box}
+.profile-security-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:21px;padding-top:17px;border-top:1px solid var(--line)}
+.profile-security-row strong{font-size:11px;color:var(--text)}
+.profile-security-row p{margin:5px 0 0;font-size:10px;color:var(--muted);line-height:1.6}
+.profile-security-row .secondary-button{min-height:37px;padding:0 13px;border-radius:9px;white-space:nowrap}
+@media(max-width:600px){.profile-settings-form{grid-template-columns:1fr}.profile-security-row{align-items:flex-start;flex-direction:column}.profile-settings-card{padding:17px}}
