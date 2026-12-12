@@ -30,6 +30,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install JavaScript dependencies
         run: npm install
+      - name: Type-check mobile TypeScript
+        run: npm run typecheck
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
       - name: Build debug APK
