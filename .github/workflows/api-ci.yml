@@ -2,7 +2,7 @@ name: API CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/native-platform-foundation]
+    branches: [main, feat/native-platform-foundation, feat/auth-user-management]
     paths:
       - 'apps/api/**'
       - '.github/workflows/api-ci.yml'
