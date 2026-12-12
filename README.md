@@ -1,87 +1,84 @@
 # GlobalLead AI
 
-A mobile-first, evidence-first client and opportunity intelligence platform.
+A mobile-first, evidence-first global client and opportunity intelligence platform.
 
-## Module 01 — Foundation & UI/UX
-- Responsive React + TypeScript + Vite application shell
-- Mobile navigation and dark/light theme
-- Dashboard and opportunity search setup
+## Product direction
+Users define a service/skill and target geography. GlobalLead AI discovers public business opportunities and permitted public posts, preserves source evidence, enriches and scores leads, and provides a CRM workflow. No outreach is sent automatically without explicit user approval.
 
-## Module 02 — Backend & Database
-- Supabase Auth email/password sign-up, sign-in, session restore, and sign-out
-- Private per-user workspaces protected by Row Level Security
-- Search project preferences and skill profiles saved to PostgreSQL
-- Dashboard counts loaded from the user's actual database rows
-- Core schema for businesses, social opportunities, evidence, saved leads, CRM, outreach drafts, search jobs, keywords, and notifications
-- All database tables have RLS enabled; browser clients use only a publishable key
+## Repository architecture
+| Area | Technology | Location |
+|---|---|---|
+| Existing web app | React 18, TypeScript, Vite 8 | `src/` |
+| Existing discovery API | Python, FastAPI | `backend/app/` |
+| Native mobile client | Expo SDK 59, React Native 0.89, TypeScript | `apps/mobile/` |
+| New TypeScript API | NestJS 12, TypeScript 6 | `apps/api/` |
+| Identity and database | Supabase Auth, PostgreSQL, RLS | `supabase/` |
+| Deployment baseline | Existing Vercel configuration | `vercel.json` |
 
-## Module 03 — API & Data Integration Engine
-- Authenticated Supabase Edge Function for provider configuration health
-- Provider registry for Google Places, SerpApi, Tavily, and Reddit API
-- Browser receives connection status only; provider secrets remain in server-side Edge Function secrets
-- Settings screen explains provider setup and links to official documentation
-- No live provider search is enabled until credentials are configured and provider adapters are implemented/tested
-
-## Stack
-- React 18 + TypeScript + Vite 8
-- Supabase JS 2.119.0 (pinned)
-- PostgreSQL 17 on Supabase
-- Vercel deployment target
-
-## Environment
-Copy `.env.example` to `.env.local` and set:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-Never put a Supabase secret/service-role key in frontend environment variables. The publishable key is designed for browser use; RLS remains the data-access boundary.
+The new mobile client and NestJS API are being introduced alongside the existing web/Python system. Existing services and the provisioned Supabase project must remain intact until migration and parity checks are complete.
 
 ## Local development
+
+### Existing web app
 ```bash
 npm install
 npm run dev
 npm run build
 ```
 
-## Database
-The applied schema is documented in `supabase/migrations/202611060001_global_lead_ai_core_schema.sql`.
-It is intended for a fresh project. Do not run it a second time against the already provisioned project without first converting it into an idempotent migration.
-
-## Project structure
-```
-src/
-  app/App.tsx
-  features/
-    auth/
-    search/
-    workspace/\n    integrations/
-  lib/supabase.ts
-  main.tsx
-  styles/globals.css
-supabase/
-  migrations/\n  functions/integration-status/
+### Python API
+```bash
+python -m pip install -r backend/requirements.txt
+uvicorn app.main:app --app-dir backend --reload
 ```
 
-## Roadmap
-1. Foundation & UI/UX
-2. Backend & Database
-3. API & Data Integration Engine
-4. AI Skill Intelligence Engine
-5. Global Business Discovery
-6. Social Media Opportunity Discovery
-7. Lead Enrichment & Verification
-8. AI Analysis & Lead Scoring
-9. Lead Management & Client Acquisition
-10. Testing, Optimization & Deployment
+### NestJS API
+```bash
+cd apps/api
+npm install
+npm run start:dev
+npm run build
+```
 
-No fabricated leads, fake metrics, or unauthorized scraping. Every future opportunity must be traceable to its source and evidence.
+### Expo mobile app
+```bash
+cd apps/mobile
+npm install
+npx expo start
+```
 
+## Environment and secrets
+- Root web app: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and the configured Python API URL.
+- Mobile app: `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- NestJS API: see `apps/api/.env.example`.
+- Python API: configure its settings using the backend's environment configuration.
 
-## New native platform foundation
+Never put Supabase secret/service-role keys, Gemini, Tavily, Google Places, payment gateway, or webhook secrets in browser/mobile code or Git. Only the Supabase publishable key may be used by clients, with RLS as a database security boundary.
 
-A separate migration branch, `feat/native-platform-foundation`, introduces:
-- `apps/mobile`: Expo SDK 59 / React Native 0.89 Android/iOS client foundation.
-- `apps/api`: NestJS 12 TypeScript API foundation with a health endpoint.
-- `.github/workflows/mobile-android.yml`: GitHub Actions debug APK build and artifact upload.
-- `docs/platform-migration.md`: migration, automation, billing, security, and admin architecture.
+## CI workflows
+- `.github/workflows/web-python-ci.yml`: root web build and Python syntax compilation.
+- `.github/workflows/api-ci.yml`: NestJS dependency install and compile.
+- `.github/workflows/mobile-android.yml`: Expo prebuild and Android debug APK artifact.
 
-The existing web application and Python backend are preserved during migration. The new app/API are scaffolds, not yet a complete replacement. Provider integrations, native authentication, scheduled discovery, push notifications, CRM, payment processing, admin APIs/UI, and end-to-end tests remain to be implemented. API credentials are intentionally not committed.
+## Database caution
+The existing migration `supabase/migrations/202611060001_global_lead_ai_core_schema.sql` is documented as an initial schema for a fresh project. Do not run it again against an already provisioned project without first creating a safe, idempotent follow-up migration and checking the live schema.
+
+## Architecture and delivery plan
+See [docs/architecture.md](docs/architecture.md) and [docs/platform-migration.md](docs/platform-migration.md).
+
+The 12 delivery modules are:
+1. Foundation and architecture
+2. Authentication and user management
+3. Complete app UI/UX
+4. Backend and database
+5. API and provider integrations
+6. Global business and social discovery
+7. AI skill intelligence and lead scoring
+8. Daily automation and notifications
+9. CRM and client management
+10. Payments, subscriptions, and admin panel
+11. Security and complete testing
+12. Production deployment and final release
+
+## Current implementation status
+The native mobile and NestJS API are foundations, not a finished SaaS. Live discovery, complete native authentication, scheduled automation, push notifications, CRM integration, payments, admin operations, and end-to-end production tests are future modules. External API credentials are intentionally not committed; live provider tests will require keys to be configured server-side.
