@@ -7,6 +7,9 @@ on:
       - 'apps/mobile/**'
       - '.github/workflows/mobile-android.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,3 +47,12 @@ jobs:
           name: global-lead-ai-debug-apk
           path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Commit generated dependency lockfile once
+        run: |
+          if [ -f package-lock.json ] && ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore(mobile): add reproducible dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
