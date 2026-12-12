@@ -1,0 +1,68 @@
+/* Module 03 — responsive product polish, accessibility and interaction states. */
+:root{color-scheme:dark}
+button,select,input,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #75e4d4;outline-offset:3px}
+button:disabled{opacity:.58;cursor:not-allowed}
+button,a{-webkit-tap-highlight-color:transparent}
+.app-shell{min-height:100svh}
+.main-area{min-width:0}
+.page-content{width:100%}
+.sidebar{height:100svh;position:sticky;top:0;overflow-y:auto;overscroll-behavior:contain}
+.sidebar::-webkit-scrollbar,.main-area::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:20px}
+.nav-link{min-height:42px}
+.icon-button,.mobile-menu,.close-menu{min-width:38px;min-height:38px;border-radius:10px}
+.icon-button:hover,.mobile-menu:hover,.close-menu:hover{background:var(--panel2);color:var(--text)}
+.topbar{z-index:20}
+.search-panel,.business-search-panel,.content-card,.metric-card,.crm-lead-card,.integration-card{min-width:0}
+.field select,.field input,.field textarea{max-width:100%;min-width:0}
+.field select:focus-visible,.field input:focus-visible,.field textarea:focus-visible{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.primary-button,.secondary-button,.auth-submit,.hero-discovery-button{min-height:44px}
+.primary-button:focus-visible,.secondary-button:focus-visible,.auth-submit:focus-visible,.hero-discovery-button:focus-visible{outline:2px solid #a8f5e9;outline-offset:3px}
+.metric-card,.content-card,.business-candidate-card,.crm-lead-card,.integration-card{overflow-wrap:anywhere}
+.live-empty,.empty-state{padding:22px}
+.integration-error,.inline-notice,.auth-message{overflow-wrap:anywhere}
+.profile-details,.crm-lead-title,.business-candidate-main,.integration-card{min-width:0}
+.business-candidate-main a,.crm-lead-heading a{overflow-wrap:anywhere}
+.auth-screen{min-height:100svh}
+.auth-card{max-height:calc(100svh - 32px);overflow-y:auto}
+@media(max-width:1050px){
+ .sidebar{width:248px;flex-basis:248px}
+ .topbar{padding-inline:24px}
+ .page-content{padding-inline:24px}
+ .welcome-row{gap:18px}
+ .hero-orb{flex:0 0 150px}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .sidebar{height:100dvh;position:fixed;z-index:40;overflow-y:auto}
+ .main-area{width:100%;min-width:0}
+ .topbar{position:sticky;top:0;padding-inline:12px}
+ .page-content{padding:22px 15px 24px}
+ .welcome-row{align-items:flex-start}
+ .welcome-row>div:first-child{min-width:0}
+ .hero-orb{flex:0 0 92px}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section-title-row{flex-wrap:wrap}
+ .section-title-row .live-label{white-space:normal}
+ .bottom-grid,.intelligence-grid,.live-results-list,.integration-list{grid-template-columns:1fr}
+ .business-query-form{grid-template-columns:1fr}
+ .business-query-form .primary-button{grid-column:auto;width:100%}
+ .crm-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-footer{flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .topbar-actions{gap:2px}
+ .breadcrumb{max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .welcome-row h1{font-size:32px;letter-spacing:-1.4px}
+ .hero-orb{display:none}
+ .metric-card{padding:12px}
+ .metric-card>strong{font-size:21px}
+ .crm-edit-grid{grid-template-columns:1fr}
+ .auth-card{padding:24px 18px}
+ .live-discovery-header{align-items:flex-start}
+ .live-discovery-header h1{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
