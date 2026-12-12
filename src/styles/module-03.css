@@ -1,5 +1,4 @@
 /* Module 03 — responsive product polish, accessibility and interaction states. */
-:root{color-scheme:dark}
 button,select,input,textarea{font:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #75e4d4;outline-offset:3px}
 button:disabled{opacity:.58;cursor:not-allowed}
