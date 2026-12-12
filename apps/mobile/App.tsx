@@ -29,15 +29,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
+    const authClient = supabase;
+    if (!authClient) return;
     let active = true;
-    const handleUrl = async (url: string | null) => {
+    const handleUrl = async (url: string | null | undefined) => {
       if (!url) return;
       try {
         const parsed = new URL(url);
         const code = parsed.searchParams.get('code');
         if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          const { error } = await authClient.auth.exchangeCodeForSession(code);
           if (error) throw error;
           if (active) setRecoveryMode(true);
           return;
@@ -47,7 +48,7 @@ export default function App() {
         const accessToken = params.get('access_token');
         const refreshToken = params.get('refresh_token');
         if (accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          const { error } = await authClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
           if (error) throw error;
           if (active) setRecoveryMode(true);
         }
