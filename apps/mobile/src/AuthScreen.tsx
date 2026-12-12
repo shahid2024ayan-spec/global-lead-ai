@@ -49,11 +49,6 @@ export default function AuthScreen({ onAuthenticated, recoveryMode = false, onPa
       } else {
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (authError) throw authError;
-        const { error: profileError } = await supabase.from('profiles').upsert({
-          id: data.user.id,
-          display_name: typeof data.user.user_metadata?.display_name === 'string' ? data.user.user_metadata.display_name : null,
-        }, { onConflict: 'id' });
-        if (profileError) throw profileError;
         onAuthenticated();
       }
     } catch (err) {
