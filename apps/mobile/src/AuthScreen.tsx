@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from './lib/supabase';
 
@@ -12,6 +12,8 @@ export default function AuthScreen({ onAuthenticated, recoveryMode = false, onPa
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => { if (recoveryMode) setMode('recovery'); }, [recoveryMode]);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
