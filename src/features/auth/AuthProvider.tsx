@@ -40,15 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
-  useEffect(() => {
-    if (!supabase || !session?.user) return
-    const user = session.user
-    const displayName = typeof user.user_metadata?.display_name === 'string' ? user.user_metadata.display_name : undefined
-    const profile = displayName ? { id: user.id, display_name: displayName } : { id: user.id }
-    supabase.from('profiles').upsert(profile, { onConflict: 'id' })
-      .then(({ error }) => { if (error) console.error('Profile sync failed:', error.message) })
-  }, [session?.user?.id])
-
   const value = useMemo<AuthContextValue>(() => ({
     user: session?.user ?? null, session, loading, recoveryMode,
     async signIn(email, password) {
@@ -60,6 +51,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) throw new Error('Supabase is not configured yet.')
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: displayName } } })
       if (error) throw error
+      if (data.session && data.user) {
+        const { error: profileError } = await supabase.from('profiles').upsert({
+          id: data.user.id,
+          display_name: displayName.trim(),
+        }, { onConflict: 'id' })
+        if (profileError) throw profileError
+      }
       return { needsEmailConfirmation: !data.session }
     },
     async resetPassword(email) {
