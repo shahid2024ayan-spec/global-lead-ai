@@ -43,8 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase || !session?.user) return
     const user = session.user
-    const displayName = typeof user.user_metadata?.display_name === 'string' ? user.user_metadata.display_name : null
-    supabase.from('profiles').upsert({ id: user.id, display_name: displayName }, { onConflict: 'id' })
+    const displayName = typeof user.user_metadata?.display_name === 'string' ? user.user_metadata.display_name : undefined
+    const profile = displayName ? { id: user.id, display_name: displayName } : { id: user.id }
+    supabase.from('profiles').upsert(profile, { onConflict: 'id' })
       .then(({ error }) => { if (error) console.error('Profile sync failed:', error.message) })
   }, [session?.user?.id])
 
