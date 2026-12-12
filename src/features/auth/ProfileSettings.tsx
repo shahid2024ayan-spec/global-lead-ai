@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from './AuthProvider'
 import { supabase } from '../../lib/supabase'
 
+// Authenticated users can edit only their own public profile row (enforced by RLS).
 export default function ProfileSettings() {
   const { user, updateProfile, signOut } = useAuth()
   const [name, setName] = useState('')
