@@ -74,3 +74,14 @@ supabase/
 10. Testing, Optimization & Deployment
 
 No fabricated leads, fake metrics, or unauthorized scraping. Every future opportunity must be traceable to its source and evidence.
+
+
+## New native platform foundation
+
+A separate migration branch, `feat/native-platform-foundation`, introduces:
+- `apps/mobile`: Expo SDK 59 / React Native 0.89 Android/iOS client foundation.
+- `apps/api`: NestJS 12 TypeScript API foundation with a health endpoint.
+- `.github/workflows/mobile-android.yml`: GitHub Actions debug APK build and artifact upload.
+- `docs/platform-migration.md`: migration, automation, billing, security, and admin architecture.
+
+The existing web application and Python backend are preserved during migration. The new app/API are scaffolds, not yet a complete replacement. Provider integrations, native authentication, scheduled discovery, push notifications, CRM, payment processing, admin APIs/UI, and end-to-end tests remain to be implemented. API credentials are intentionally not committed.
