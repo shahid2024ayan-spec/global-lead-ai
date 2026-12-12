@@ -7,6 +7,7 @@
 - Android: email/password sign-up, sign-in, confirmation messaging, password reset deep link (globalleadai://auth/reset-password), profile editing, and sign-out.
 - API: GET /api/me validates a Supabase access token using auth.getUser(token) and returns a minimal current-user payload.
 - Database: follow-up migration creates public.user_roles, enables RLS, permits users to read only their own role, and blocks client-side role writes.
+- Database: a private-schema Auth trigger creates a default `user` role and profile for every new Auth account; a safe `ON CONFLICT DO NOTHING` backfill covers existing users without overwriting profiles.
 
 ## Required Supabase dashboard configuration
 The existing Supabase project must be active before these steps can be verified.
