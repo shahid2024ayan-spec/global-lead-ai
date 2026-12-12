@@ -1,0 +1,35 @@
+# Module 02 — Authentication and User Management
+
+## Delivered
+- Web: Supabase email/password sign-up and sign-in, email-confirmation messaging, persisted session restore, sign-out, password reset request and password update after recovery callback.
+- Web: editable profile display name and timezone, plus account/session settings.
+- Android: Supabase Auth client with AsyncStorage-backed persistent sessions and foreground/background token refresh.
+- Android: email/password sign-up, sign-in, confirmation messaging, password reset deep link (globalleadai://auth/reset-password), profile editing, and sign-out.
+- API: GET /api/me validates a Supabase access token using auth.getUser(token) and returns a minimal current-user payload.
+- Database: follow-up migration creates public.user_roles, enables RLS, permits users to read only their own role, and blocks client-side role writes.
+
+## Required Supabase dashboard configuration
+The existing Supabase project must be active before these steps can be verified.
+1. Enable Email provider under Authentication > Sign In / Providers.
+2. Keep email confirmation enabled for production.
+3. Set the Site URL to the deployed web origin.
+4. Add the deployed web origin and globalleadai://auth/reset-password to Authentication > URL Configuration > Redirect URLs.
+5. Confirm the existing public.profiles table has id, display_name, and timezone columns and its own-row SELECT/INSERT/UPDATE policies.
+6. Apply supabase/migrations/202612120001_auth_user_management.sql once after checking the live schema.
+7. Ensure public.user_roles is exposed only if a future client feature needs its read-only API. Never grant client INSERT/UPDATE/DELETE.
+
+## Environment variables
+Web: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
+Android: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, EXPO_PUBLIC_API_BASE_URL
+NestJS API: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
+
+Only publishable keys may be shipped in browser/mobile apps. Do not put service-role/secret keys in public client environment variables.
+
+## API request example
+GET /api/me
+Authorization: Bearer <Supabase access token>
+
+Missing or invalid bearer tokens return 401. Missing server auth configuration returns 503.
+
+## Verification boundaries
+CI verifies compilation and Android packaging only. Real sign-up, confirmation email, password recovery, session refresh, profile writes, RLS isolation, and /api/me against the hosted project require the Supabase project to be active and correctly configured. The linked project was observed as INACTIVE during Module 02 implementation, so hosted Auth/database tests are pending. Do not mark live authentication as verified until those tests pass.
