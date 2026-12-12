@@ -33,6 +33,14 @@ export default function App() {
     const handleUrl = async (url: string | null) => {
       if (!url) return;
       try {
+        const parsed = new URL(url);
+        const code = parsed.searchParams.get('code');
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          if (active) setRecoveryMode(true);
+          return;
+        }
         const fragment = url.split('#')[1] ?? '';
         const params = new URLSearchParams(fragment);
         const accessToken = params.get('access_token');
