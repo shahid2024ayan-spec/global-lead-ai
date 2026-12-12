@@ -2,7 +2,7 @@ name: Web and Python CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/native-platform-foundation]
+    branches: [main, feat/native-platform-foundation, feat/auth-user-management]
     paths:
       - 'src/**'
       - 'backend/**'
