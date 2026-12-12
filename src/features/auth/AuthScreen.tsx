@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, LockKeyhole, Mail, Sparkles, UserRound } from 'lucide-react'
 import { useAuth } from './AuthProvider'
 
@@ -11,6 +11,8 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => { if (recoveryMode) setMode('recovery') }, [recoveryMode])
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage(''); setError('')
