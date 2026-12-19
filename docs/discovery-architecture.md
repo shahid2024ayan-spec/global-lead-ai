@@ -19,13 +19,14 @@ Flow:
 
 Flow:
 
-`Skill + Country + optional City → backend social query planner → public indexed search → source/domain validation → dedupe → opportunity scoring`
+`Skill + Country + optional City → authenticated social-discovery Edge Function → bounded public RSS queries → source validation → user-level dedupe → saved candidates`
 
-- Supabase Edge Function: `social-query-plan`
-- Query planner capacity: **138,240 generated combinations** across buying intents, skill phrases, platforms, location phrases and query patterns.
-- Each run selects a bounded batch (five to eight queries); it does not make 138,240 API calls.
-- Search provider: Tavily public web index. Supported indexed domains include LinkedIn, Facebook, Instagram, X/Twitter and Threads.
-- This is **not** a direct authenticated API integration for every social network. A post must be publicly indexed and available to the provider to appear. Private posts/accounts are not accessed.
+- Live Supabase Edge Function: `social-discovery` (JWT required).
+- Public search provider: Google News RSS, queried with bounded site-specific patterns for LinkedIn, Facebook, X/Twitter, Reddit and Threads; Instagram is included in the query coverage plan but may not be indexed in RSS.
+- Separate employment source: Remotive public remote-jobs API. Job listings are labelled `Remote jobs` and are not presented as freelance buyer requests.
+- The existing `social-query-plan` Edge Function remains a separate query-template planner; it is not the live fetch provider for the native Module 04 screen.
+- Each run issues at most eight RSS searches plus one remote-jobs request. Result targets are capped at 100; providers may return fewer.
+- This is **not** direct authenticated API access to social networks. Only publicly indexed content can appear; private posts/accounts are never accessed.
 
 ## Module 04 — Social discovery delivery
 
