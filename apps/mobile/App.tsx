@@ -22,6 +22,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       if (event === 'SIGNED_OUT') setRecoveryMode(false);
       setLoading(false);
     });
@@ -37,10 +38,11 @@ export default function App() {
       try {
         const parsed = new URL(url);
         const code = parsed.searchParams.get('code');
+        const queryType = parsed.searchParams.get('type');
         if (code) {
           const { error } = await authClient.auth.exchangeCodeForSession(code);
           if (error) throw error;
-          if (active) setRecoveryMode(true);
+          if (active && queryType === 'recovery') setRecoveryMode(true);
           return;
         }
         const fragment = url.split('#')[1] ?? '';
@@ -50,7 +52,7 @@ export default function App() {
         if (accessToken && refreshToken) {
           const { error } = await authClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
           if (error) throw error;
-          if (active) setRecoveryMode(true);
+          if (active && params.get('type') === 'recovery') setRecoveryMode(true);
         }
       } catch (err) {
         if (active) setNotice(err instanceof Error ? err.message : 'Could not open the reset link.');
