@@ -2,7 +2,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/native-platform-foundation, feat/auth-user-management, feat/module-03-business-discovery, feat/module-04-social-discovery, feat/module-05-skill-intelligence-scoring, feat/module-06-lead-enrichment]
+    branches: [main, feat/native-platform-foundation, feat/auth-user-management, feat/module-03-business-discovery, feat/module-04-social-discovery, feat/module-05-skill-intelligence-scoring, feat/module-06-lead-enrichment, feat/module-07-crm-saved-leads]
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/mobile-android.yml'
