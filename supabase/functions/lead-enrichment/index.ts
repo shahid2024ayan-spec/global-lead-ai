@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
   const emailMatches = html.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
   const pageEmails = uniq(emailMatches.map(x => x.toLowerCase()), 8)
     .filter(x => !/\.(png|jpg|jpeg|gif|webp|svg)$/i.test(x));
-  const mailto = [...html.matchAll(/href=["']mailto:([^"'?]+)/gi)].map(m => decodeURIComponent(m[1]).toLowerCase());
+  const mailto = [...html.matchAll(/href=["']mailto:([^"'?]+)/gi)].map(m => { try { return decodeURIComponent(m[1]).toLowerCase(); } catch { return m[1].toLowerCase(); } });
   const emails = uniq([...pageEmails, ...mailto], 8);
   const phoneMatches = html.match(/(?:\+?\d[\d\s().-]{7,}\d)/g) || [];
   const phones = uniq(phoneMatches.map(x => x.replace(/\s+/g, " ").trim()), 8);
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
     description: `Public website responded with HTTP ${website.httpStatus}; HTML metadata inspected.`,
     evidence_url: target.toString(), observed_at: checkedAt,
   });
-  for (const address of emails) evidenceRows.push({
+  for (const _address of emails) evidenceRows.push({
     user_id: auth.user.id, business_lead_id: id, evidence_type: "public_contact_email",
     description: "Email address observed in public website HTML; deliverability and ownership not confirmed.",
     evidence_url: target?.toString() || publicUrl(lead.source_url)?.toString() || null, observed_at: checkedAt,
