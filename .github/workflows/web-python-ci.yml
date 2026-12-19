@@ -1,0 +1,38 @@
+name: Web and Python CI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/native-platform-foundation]
+    paths:
+      - 'src/**'
+      - 'backend/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'tsconfig*.json'
+      - '.github/workflows/web-python-ci.yml'
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install web dependencies
+        run: npm install
+      - name: Build web application
+        run: npm run build
+
+  python-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Compile Python backend
+        run: python -m compileall -q backend/app
