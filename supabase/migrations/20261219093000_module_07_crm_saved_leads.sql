@@ -6,11 +6,9 @@ alter table public.saved_leads
 
 -- Existing data was checked for duplicate saved references before creating these indexes.
 create unique index if not exists saved_leads_unique_business_per_user
-  on public.saved_leads(user_id, business_lead_id)
-  where business_lead_id is not null;
+  on public.saved_leads(user_id, business_lead_id);
 create unique index if not exists saved_leads_unique_social_per_user
-  on public.saved_leads(user_id, social_opportunity_id)
-  where social_opportunity_id is not null;
+  on public.saved_leads(user_id, social_opportunity_id);
 
 create index if not exists saved_leads_user_followup_idx
   on public.saved_leads(user_id, next_follow_up_at)
