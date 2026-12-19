@@ -1,8 +1,13 @@
 name: Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile-android.yml'
   push:
-    branches: [main, feat/native-platform-foundation, feat/auth-user-management, feat/module-03-business-discovery, feat/module-04-social-discovery, feat/module-05-skill-intelligence-scoring, feat/module-06-lead-enrichment, feat/module-07-crm-saved-leads, feat/module-08-automation-notifications, feat/module-09-integrations-security-e2e-v2]
+    branches: [main, feat/native-platform-foundation, feat/auth-user-management, feat/module-03-business-discovery, feat/module-04-social-discovery, feat/module-05-skill-intelligence-scoring, feat/module-06-lead-enrichment, feat/module-07-crm-saved-leads, feat/module-08-automation-notifications, feat/module-09-integrations-security-e2e-v2, feat/module-10-android-production-release]
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/mobile-android.yml'
@@ -32,8 +37,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
-      - name: Align Expo packages with the selected SDK
-        run: npx expo install --fix
+      - name: Verify Expo package compatibility
+        run: npx expo install --check
       - name: Check Expo project dependencies
         run: npx expo-doctor
       - name: Type-check mobile TypeScript
