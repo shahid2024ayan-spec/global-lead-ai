@@ -11,7 +11,7 @@ Flow:
 - Supabase Edge Function: `maps-business-discovery`
 - Preferred provider: Google Places API (New), Text Search.
 - Free fallback: OpenStreetMap Nominatim + Overpass. The fallback requires a city and its coverage/contact fields can be incomplete.
-- The business template generator has **77,760 possible combinations** (intent × sector × geography × query framing). A bounded set of five queries is selected for a search; the whole template space is not sent to the provider.
+- Each search builds five bounded queries from the user's skill and broad buyer-industry groups. The skill is included in every query; a result is still only a business listing, not proof that the business is actively buying that service.
 - The UI target is up to 100 listings. The provider may return fewer; no result count is guaranteed.
 - Google Places Text Search is requested with Pro-tier fields only. Website URL and phone are deliberately not requested from the Enterprise tier. Public website candidates are looked up separately during enrichment.
 
