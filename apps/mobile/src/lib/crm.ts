@@ -51,7 +51,9 @@ export async function saveSocial(userId:string,id:string) {
   if(error) throw new Error(error.message);
 }
 export async function updateCRM(userId:string,id:string,updates:Partial<Pick<CRMLead,'crm_status'|'priority'|'notes'|'deal_value'|'currency'|'next_follow_up_at'|'last_contacted_at'|'tags'>>) {
-  const {data,error}=await client().from('saved_leads').update(updates).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
+  const payload={...updates};
+  if((updates.crm_status==='contacted'||updates.crm_status==='replied')&&!updates.last_contacted_at) payload.last_contacted_at=new Date().toISOString();
+  const {data,error}=await client().from('saved_leads').update(payload).eq('id',id).eq('user_id',userId).select('id').maybeSingle();
   if(error) throw new Error(error.message);
   if(!data) throw new Error('CRM record was not found in your account.');
 }
