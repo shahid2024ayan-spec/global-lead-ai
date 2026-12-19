@@ -3,8 +3,9 @@
 ## Scope
 This module hardens the existing platform without replacing the web app, Python API, NestJS API, Expo Android client, or Supabase project.
 
-## Implemented
-- Rewrites the five Supabase Advisor-identified RLS policies on `skill_profiles`, `user_notification_preferences`, and `user_notifications` to wrap `auth.uid()` in a scalar subquery. Ownership conditions and allowed operations remain unchanged.
+## Implemented in this branch
+- Rewrites five Supabase Advisor-identified RLS policies to wrap `auth.uid()` in a scalar subquery. Ownership conditions and allowed operations remain unchanged.
+- Revokes unnecessary direct table privileges from the `anon` role on business leads, social opportunities, saved leads, CRM activities and lead evidence. Authenticated access remains governed by RLS.
 - Adds a partial index for `user_notifications.saved_lead_id`, covering its foreign key while excluding null rows.
 - Adds a read-only SQL smoke-check script for RLS enablement and accidental direct grants to `anon` on protected user data tables.
 
@@ -20,11 +21,11 @@ This module hardens the existing platform without replacing the web app, Python 
 Provider status is configuration presence, not proof that an external API call succeeds. Live provider tests require valid credentials and a controlled account.
 
 ## Security findings
+- The database smoke test found direct `anon` grants on five user-data tables. The migration explicitly revokes those privileges.
 - Supabase audit warning: leaked-password protection is disabled. Enable it in Dashboard → Authentication → Settings → Password Security. This is a dashboard-only setting; this migration does not silently change it.
 - Five RLS policy performance warnings are addressed by this migration.
 - An unindexed foreign key on `user_notifications.saved_lead_id` is addressed by the new partial index.
 - Unused-index warnings are observations, not automatic deletion instructions. Do not drop indexes without workload evidence.
-- The project audit reported no critical findings in the returned checks; absence of a finding is not a substitute for adversarial testing.
 
 ## Test plan
 1. Apply the Module 09 migration to a non-production environment first, then production after review.
