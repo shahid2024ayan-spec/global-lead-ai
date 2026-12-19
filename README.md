@@ -110,3 +110,11 @@ Module 02 adds email/password authentication, email confirmation and password re
 - Saves structured enrichment, contact verification metadata, a data-confidence score and source evidence under existing per-user RLS.
 - No extra API key is required. Email checks are syntax-only; mailbox delivery, phone ownership, buyer intent and visual design are not claimed as verified. Website redirects are detected but not followed.
 - See [Module 06 implementation notes](docs/module-06-lead-enrichment.md).
+
+
+### Module 07 — CRM & saved leads
+- Builds on the existing `saved_leads` and `crm_activities` tables; no parallel CRM schema was created.
+- Adds tags, custom field storage, last-contacted metadata and unique per-user references for business/social saved leads. Duplicate groups were checked before the migration.
+- Native Android CRM includes a discovery inbox, save-to-CRM actions, pipeline stages, priority, search/filter, notes, tags, follow-up scheduling, activity history and safe removal from CRM without deleting the original candidate.
+- All reads/writes are scoped to the authenticated user and protected by existing Supabase RLS.
+- No automatic outreach or push reminders are sent. See [Module 07 implementation notes](docs/module-07-crm-saved-leads.md).
