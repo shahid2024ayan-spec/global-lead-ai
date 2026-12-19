@@ -43,11 +43,11 @@ export async function loadUnassigned(userId:string) {
   };
 }
 export async function saveBusiness(userId:string,id:string) {
-  const {error}=await client().from('saved_leads').upsert({user_id:userId,business_lead_id:id,crm_status:'new'},{onConflict:'user_id,business_lead_id'});
+  const {error}=await client().from('saved_leads').upsert({user_id:userId,business_lead_id:id,crm_status:'new'},{onConflict:'user_id,business_lead_id',ignoreDuplicates:true});
   if(error) throw new Error(error.message);
 }
 export async function saveSocial(userId:string,id:string) {
-  const {error}=await client().from('saved_leads').upsert({user_id:userId,social_opportunity_id:id,crm_status:'new'},{onConflict:'user_id,social_opportunity_id'});
+  const {error}=await client().from('saved_leads').upsert({user_id:userId,social_opportunity_id:id,crm_status:'new'},{onConflict:'user_id,social_opportunity_id',ignoreDuplicates:true});
   if(error) throw new Error(error.message);
 }
 export async function updateCRM(userId:string,id:string,updates:Partial<Pick<CRMLead,'crm_status'|'priority'|'notes'|'deal_value'|'currency'|'next_follow_up_at'|'last_contacted_at'|'tags'>>) {
