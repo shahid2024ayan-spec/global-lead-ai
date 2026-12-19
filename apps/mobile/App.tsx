@@ -6,6 +6,7 @@ import BusinessDiscoveryScreen from './src/BusinessDiscoveryScreen';
 import SocialDiscoveryScreen from './src/SocialDiscoveryScreen';
 import SkillIntelligenceScreen from './src/SkillIntelligenceScreen';
 import LeadEnrichmentScreen from './src/LeadEnrichmentScreen';
+import CRMScreen from './src/CRMScreen';
 import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 
 export default function App() {
@@ -16,7 +17,7 @@ export default function App() {
   const [timezone, setTimezone] = useState('Asia/Karachi');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'intelligence' | 'enrich' | 'profile'>('discover');
+  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'intelligence' | 'enrich' | 'crm' | 'profile'>('discover');
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -116,7 +117,7 @@ export default function App() {
         <Pressable onPress={() => setActiveTab('profile')} style={styles.profileButton}><Text style={styles.profileButtonText}>Profile</Text></Pressable>
       </View>
       <View style={styles.main}>
-        {activeTab === 'discover' ? <BusinessDiscoveryScreen userId={session.user.id}/> : activeTab === 'social' ? <SocialDiscoveryScreen userId={session.user.id}/> : activeTab === 'intelligence' ? <SkillIntelligenceScreen userId={session.user.id}/> : activeTab === 'enrich' ? <LeadEnrichmentScreen userId={session.user.id}/> :
+        {activeTab === 'discover' ? <BusinessDiscoveryScreen userId={session.user.id}/> : activeTab === 'social' ? <SocialDiscoveryScreen userId={session.user.id}/> : activeTab === 'intelligence' ? <SkillIntelligenceScreen userId={session.user.id}/> : activeTab === 'enrich' ? <LeadEnrichmentScreen userId={session.user.id}/> : activeTab === 'crm' ? <CRMScreen userId={session.user.id}/> :
           <ScrollView contentContainerStyle={styles.profileContent} keyboardShouldPersistTaps="handled">
             <Text style={styles.eyebrow}>ACCOUNT & SECURITY</Text>
             <Text style={styles.title}>Your profile</Text>
@@ -140,6 +141,7 @@ export default function App() {
         <Pressable onPress={() => setActiveTab('social')} style={[styles.navItem, activeTab === 'social' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'social' && styles.navTextActive]}>Social</Text></Pressable>
         <Pressable onPress={() => setActiveTab('intelligence')} style={[styles.navItem, activeTab === 'intelligence' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'intelligence' && styles.navTextActive]}>AI Lab</Text></Pressable>
         <Pressable onPress={() => setActiveTab('enrich')} style={[styles.navItem, activeTab === 'enrich' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'enrich' && styles.navTextActive]}>Enrich</Text></Pressable>
+        <Pressable onPress={() => setActiveTab('crm')} style={[styles.navItem, activeTab === 'crm' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'crm' && styles.navTextActive]}>CRM</Text></Pressable>
         <Pressable onPress={() => setActiveTab('profile')} style={[styles.navItem, activeTab === 'profile' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'profile' && styles.navTextActive]}>Account</Text></Pressable>
       </View>
     </View>
