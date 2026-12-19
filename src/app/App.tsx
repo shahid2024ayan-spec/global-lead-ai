@@ -3,6 +3,7 @@ import { LayoutDashboard, Search, Building2, MessagesSquare, Users, BarChart3, S
 
 import { useAuth } from '../features/auth/AuthProvider'
 import AuthScreen from '../features/auth/AuthScreen'
+import ProfileSettings from '../features/auth/ProfileSettings'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { saveSearchSetup } from '../features/search/searchService'
 import { loadWorkspaceCounts, type WorkspaceCounts } from '../features/workspace/workspaceService'
@@ -34,7 +35,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [counts, setCounts] = useState<WorkspaceCounts>({ businesses: 0, opportunities: 0, savedLeads: 0, pipelineValue: '—' })
-  const { user, signOut, loading } = useAuth()
+  const { user, signOut, loading, recoveryMode } = useAuth()
 
   useEffect(() => {
     if (!user) return
@@ -58,7 +59,7 @@ function App() {
 
   if (loading) return <div className="auth-loading"><span className="loading-spinner"/> Loading your secure workspace…</div>
   if (!isSupabaseConfigured) return <div className="auth-loading"><div><strong>Supabase connection required</strong><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the Vercel environment variables.</p></div></div>
-  if (!user) return <AuthScreen />
+  if (!user || recoveryMode) return <AuthScreen />
 
   return <div className={`app-shell ${dark ? 'theme-dark' : 'theme-light'}`}>
     {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
@@ -72,7 +73,7 @@ function App() {
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><span className="breadcrumb">Workspace <span>/</span> {section}</span></div><div className="topbar-actions"><span className="system-status"><i/> Secure workspace</span><button className="icon-button" aria-label="Open CRM reminders" title="CRM reminders" onClick={()=>setSection("CRM")}><Bell size={18}/></button><button className="icon-button" aria-label="Toggle theme" onClick={() => setDark(!dark)}>{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><button className="top-avatar account-avatar" onClick={() => signOut().catch(error => setNotice(error.message))} title="Sign out" aria-label="Sign out">{(user.email?.[0] ?? 'U').toUpperCase()}</button></div></header>
 
-      {section === 'Settings' ? <div className="page-content"><div className="subpage"><IntegrationSettings/></div></div> : section === 'Businesses' ? <BusinessDiscovery userId={user.id} initialSkill={skill} initialCountry={region === 'Worldwide' ? 'Pakistan' : region}/> : section === 'Social opportunities' ? <SocialDiscovery userId={user.id}/> : section === 'CRM' ? <CRM userId={user.id}/> : section === 'Discover' ? <LiveDiscovery/> : section === 'Overview' ? <div className="page-content">
+      {section === 'Settings' ? <div className="page-content"><div className="subpage"><ProfileSettings/><IntegrationSettings/></div></div> : section === 'Businesses' ? <BusinessDiscovery userId={user.id} initialSkill={skill} initialCountry={region === 'Worldwide' ? 'Pakistan' : region}/> : section === 'Social opportunities' ? <SocialDiscovery userId={user.id}/> : section === 'CRM' ? <CRM userId={user.id}/> : section === 'Discover' ? <LiveDiscovery/> : section === 'Overview' ? <div className="page-content">
         <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-dot"/> GLOBAL OPPORTUNITY INTELLIGENCE</div><h1>{section === 'Overview' ? <>Find your next<br/><span className="gradient-text">great client.</span></> : <>Discover your next<br/><span className="gradient-text">opportunity.</span></>}</h1><p className="welcome-copy">Discover businesses that may need your service, verify the evidence, and turn the strongest opportunities into real client conversations.</p><button className="hero-discovery-button" onClick={() => setSection('Businesses')}>Open Smart Discovery <ArrowUpRight size={15}/></button></div><div className="hero-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core"><Globe2 size={38}/></div><span className="orb-tag tag-one">GLOBAL</span><span className="orb-tag tag-two">AI POWERED</span></div></div>
 
         <section className="search-panel"><div className="panel-heading"><div className="panel-icon"><Search size={19}/></div><div><h2>Build your opportunity search</h2><p>Tell us what you offer and where you want to find demand.</p></div><span className="step-label">01 <span>/ 03</span></span></div>

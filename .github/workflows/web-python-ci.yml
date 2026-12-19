@@ -1,8 +1,9 @@
 name: Web and Python CI
+# Module 02 auth and profile screens are included in the web build.
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/native-platform-foundation]
+    branches: [main, feat/native-platform-foundation, feat/auth-user-management]
     paths:
       - 'src/**'
       - 'backend/**'
