@@ -37,8 +37,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
-      - name: Align Expo packages with the selected SDK
-        run: npx expo install --fix
+      - name: Verify Expo package compatibility
+        run: npx expo install --check
       - name: Check Expo project dependencies
         run: npx expo-doctor
       - name: Type-check mobile TypeScript
