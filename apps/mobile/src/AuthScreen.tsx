@@ -18,12 +18,19 @@ export default function AuthScreen({ onAuthenticated, recoveryMode = false, onPa
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     if (!supabase) { setError('Add the Supabase URL and publishable key to the mobile environment.'); return; }
+    if (mode === 'signup' && !name.trim()) { setError('Please enter your name.'); return; }
+    if ((mode === 'signup' || mode === 'recovery') && password.length < 8) { setError('Password must contain at least 8 characters.'); return; }
+    if ((mode === 'signin' || mode === 'signup' || mode === 'forgot') && !email.trim()) { setError('Please enter your email address.'); return; }
+    if ((mode === 'signin' || mode === 'signup') && !password) { setError('Please enter your password.'); return; }
     setBusy(true); setMessage(''); setError('');
     try {
       if (mode === 'signup') {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim().toLowerCase(), password,
-          options: { data: { display_name: name.trim() } },
+          options: {
+            data: { display_name: name.trim() },
+            emailRedirectTo: 'globalleadai://auth/callback',
+          },
         });
         if (authError) throw authError;
         if (data.session && data.user) {
@@ -47,7 +54,7 @@ export default function AuthScreen({ onAuthenticated, recoveryMode = false, onPa
         onPasswordUpdated?.();
         setMode('signin');
       } else {
-        const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (authError) throw authError;
         onAuthenticated();
       }
