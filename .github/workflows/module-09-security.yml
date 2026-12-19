@@ -1,0 +1,41 @@
+name: Module 09 Security SQL Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/20261219110000_module_09_security_performance.sql'
+      - 'supabase/tests/module_09_security_smoke.sql'
+      - '.github/workflows/module-09-security.yml'
+  push:
+    branches: [feat/module-09-integrations-security-e2e-v2]
+    paths:
+      - 'supabase/migrations/20261219110000_module_09_security_performance.sql'
+      - 'supabase/tests/module_09_security_smoke.sql'
+      - '.github/workflows/module-09-security.yml'
+
+jobs:
+  sql-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install PostgreSQL SQL parser
+        run: python -m pip install --disable-pip-version-check pglast
+      - name: Parse Module 09 migration and smoke-test SQL
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          files = [
+              Path("supabase/migrations/20261219110000_module_09_security_performance.sql"),
+              Path("supabase/tests/module_09_security_smoke.sql"),
+          ]
+          for path in files:
+              sql = path.read_text(encoding="utf-8")
+              parse_sql(sql)
+              print(f"SQL syntax OK: {path}")
+          PY
