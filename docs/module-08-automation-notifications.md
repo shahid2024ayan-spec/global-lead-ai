@@ -6,10 +6,10 @@
 - Idempotent follow-up reminder generation: one notification per CRM lead and follow-up timestamp.
 - Due and overdue classification; the worker never sends outreach to prospects.
 - Authenticated mobile clients can read, mark read, and delete only their own notifications.
-- A cron-secret protected Edge Function scans due CRM follow-ups in batches.
+- A Supabase Edge Function scans due CRM follow-ups in batches and accepts only the project's service-role bearer token.
 
 ## Scheduling the worker
-Deploy `process-followups` with JWT verification disabled because it authenticates with a dedicated `FOLLOWUP_CRON_SECRET` header instead. Set the Edge Function secrets `FOLLOWUP_CRON_SECRET`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. Configure Supabase Cron (or an external scheduler) to POST to the function every 15 minutes with the `x-cron-secret` header. Never expose the secret in the mobile app or repository.
+Deploy `process-followups` with JWT verification enabled. Configure Supabase Cron or an external scheduler to POST to the Edge Function every 15 minutes with `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>`. Store the service-role key only in Supabase Vault / scheduler secrets; never expose it in the mobile app, repository, or client logs. The function also compares the bearer token with the server-side service-role secret before doing any work.
 
 ## Limits
-This first delivery provides persistent in-app reminders. Native push delivery and device-token registration are intentionally separate follow-up work; `push_enabled` remains false until that delivery path is configured and tested. A scheduled worker is not active merely because the function is deployed; the cron schedule must be configured.
+This first delivery provides persistent in-app reminders. Native push delivery and device-token registration are a separate follow-up; `push_enabled` remains false until that delivery path is configured and tested. A scheduled worker is not active merely because the function is deployed; the cron schedule must be configured.
