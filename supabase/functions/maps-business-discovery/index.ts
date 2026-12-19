@@ -13,45 +13,23 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 function clean(value: unknown, max = 180): string | null {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
 }
-const BUSINESS_INTENTS = [
-  "businesses with outdated websites", "companies needing a website redesign", "local businesses with no website",
-  "businesses with broken or slow websites", "companies needing e-commerce development", "businesses seeking website maintenance",
-  "small companies needing digital transformation", "businesses with weak mobile websites", "companies with poor search visibility",
-  "businesses needing booking or ordering systems", "companies needing custom web applications", "businesses needing landing pages",
-  "companies outsourcing digital services", "businesses looking for technology partners", "companies with incomplete online presence",
-  "local companies needing professional service providers", "businesses needing automation", "companies needing a new digital platform",
+const BUSINESS_SECTOR_GROUPS = [
+  "small and independent businesses",
+  "restaurants, cafes and hospitality businesses",
+  "retail stores, shops and e-commerce businesses",
+  "professional services, consultancies and agencies",
+  "clinics, real estate and construction businesses",
 ];
-const BUSINESS_SECTORS = [
-  "restaurants", "cafes", "retail shops", "clothing stores", "medical clinics", "dental practices", "law firms",
-  "accounting firms", "real estate agencies", "hotels", "travel agencies", "gyms", "beauty salons", "car dealerships",
-  "auto repair shops", "education centers", "private schools", "construction companies", "manufacturers", "wholesalers",
-  "logistics companies", "home service companies", "consultants", "local professional services",
-  "startups", "software companies", "digital agencies", "marketing agencies", "small local companies", "independent businesses",
-];
-const BUSINESS_GEO_FORMS = ["in {area}", "near {area}", "serving {area}", "based around {area}", "in the {area} market", "around {area}", "across {area}", "located in {area}", "operating in {area}", "within {area}", "local to {area}", "in and around {area}"];
-const BUSINESS_QUERY_FORMS = [
-  "{intent} among {sector} {geo}", "{sector} {geo} that may need {skill}", "{intent} {geo} for {sector}",
-  "{skill} opportunities: {sector} {geo}", "find prospects: {intent} {sector} {geo}", "{sector} with digital gaps {geo}",
-  "potential {skill} clients: {sector} {geo}", "{sector} businesses with outdated online presence {geo}",
-  "small and independent {sector} {geo}", "official {sector} listings {geo}", "{sector} that could benefit from {skill} {geo}",
-  "business prospects for {skill} in {sector} {geo}",
-];
-const BUSINESS_TEMPLATE_LIBRARY_SIZE = BUSINESS_INTENTS.length * BUSINESS_SECTORS.length * BUSINESS_GEO_FORMS.length * BUSINESS_QUERY_FORMS.length;
+const BUSINESS_TEMPLATE_LIBRARY_SIZE = BUSINESS_SECTOR_GROUPS.length;
 function buildQueries(skill: string, area: string) {
-  const output: string[] = [];
-  const selected = [0, 1, 2, 3, 4];
-  const sectorIndexes = [28, 24, 26, 0, 9];
-  for (const index of selected) {
-    const template = BUSINESS_QUERY_FORMS[index];
-    const values = {
-      intent: BUSINESS_INTENTS[(index * 3) % BUSINESS_INTENTS.length],
-      sector: BUSINESS_SECTORS[sectorIndexes[index]],
-      geo: BUSINESS_GEO_FORMS[(index * 2) % BUSINESS_GEO_FORMS.length].replaceAll("{area}", area),
-      skill,
-    };
-    output.push(template.replace(/\{(intent|sector|geo|skill)\}/g, (_, key: keyof typeof values) => values[key]));
-  }
-  return output;
+  const normalizedSkill = skill.trim().replace(/\s+/g, " ");
+  return [
+    `businesses that may benefit from ${normalizedSkill} in ${area}`,
+    `${normalizedSkill} opportunities among restaurants, cafes and hospitality businesses in ${area}`,
+    `${normalizedSkill} opportunities among retail stores and shops in ${area}`,
+    `${normalizedSkill} opportunities among professional services and agencies in ${area}`,
+    `${normalizedSkill} opportunities among clinics, real estate and construction businesses in ${area}`,
+  ];
 }
 async function googlePlaces(skill: string, area: string, maxResults: number, apiKey: string) {
   const queries = buildQueries(skill, area);
