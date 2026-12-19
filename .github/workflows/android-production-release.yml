@@ -1,0 +1,77 @@
+name: Android Production APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_github_release:
+        description: "Publish the successfully built APK as a public GitHub Release"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  production-apk:
+    runs-on: ubuntu-latest
+    env:
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+
+      - name: Validate release configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$EAS_PROJECT_ID" || { echo "::error::Add EAS_PROJECT_ID as a GitHub Actions Variable."; exit 1; }
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || { echo "::error::Add EXPO_PUBLIC_SUPABASE_URL as a GitHub Actions Variable."; exit 1; }
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Add EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY as a GitHub Actions Variable."; exit 1; }
+          test -n "$EXPO_TOKEN" || { echo "::error::Add EXPO_TOKEN as a GitHub Actions Secret."; exit 1; }
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate Expo configuration
+        run: |
+          npx expo config --type public
+          npx expo-doctor
+
+      - name: Type-check Android app
+        run: npm run typecheck
+
+      - name: Build signed production APK with EAS
+        run: npx --yes eas-cli@latest build --platform android --profile production --non-interactive --wait
+
+      - name: Download completed APK
+        run: |
+          mkdir -p dist
+          npx --yes eas-cli@latest build:download --latest --platform android --output ./dist/global-lead-ai.apk
+          test -s ./dist/global-lead-ai.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-lead-ai-production-apk
+          path: apps/mobile/dist/global-lead-ai.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish public GitHub Release
+        if: inputs.publish_github_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.0-build-${{ github.run_number }}
+          name: GlobalLead AI Android v1.0.0 (build ${{ github.run_number }})
+          generate_release_notes: true
+          files: apps/mobile/dist/global-lead-ai.apk
