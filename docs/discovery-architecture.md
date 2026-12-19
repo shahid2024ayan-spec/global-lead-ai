@@ -65,3 +65,20 @@ Google Maps Platform requires a key and billing-enabled project and uses pay-as-
 - Keep source URLs and provider labels visible.
 - Do not scrape private accounts, bypass logins, or auto-send outreach.
 - Re-check the original post and public business evidence before contacting a lead.
+
+
+## Module 05 — AI skill intelligence and lead scoring
+
+### Skill intelligence
+- Function: `skill-intelligence` (JWT required).
+- Generates a skill profile for a service and target market: related services, synonyms, buyer-intent phrases, business problems, exclusion terms and long-tail search queries.
+- Uses Gemini 2.5 Flash only when `GEMINI_API_KEY` exists in Supabase Edge Function secrets. Without it, a deterministic starter profile is returned and labelled `rules-fallback`; no paid key is required for basic operation.
+- Persists the profile in `public.skill_profiles`, unique by user and skill, with RLS owner-only access.
+
+### Lead scoring
+- Function: `score-leads` (JWT required).
+- Scores up to 100 recent business leads and 100 recent social opportunities for the authenticated user; saves `lead_score` and a component-by-component `score_reason`.
+- Social rubric: service fit (30), visible buyer intent (25), budget signal (10), recency (15), target market (10), public source (10). Employment listings are capped at 15 and are not counted as buyer leads.
+- Business rubric: service fit (30), website opportunity (25), public contacts (10), profile completeness (10), website signals (12), source evidence (5); unused headroom remains conservative rather than fabricated.
+- High potential >=70, review 40–69, low signal <40. The score is a transparent ranking aid, not a guarantee or proof of a buyer.
+- Edge Functions verify the JWT and scope all reads/writes to the authenticated user. No service-role key is shipped in the app.

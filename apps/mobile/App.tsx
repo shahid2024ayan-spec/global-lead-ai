@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './src/AuthScreen';
 import BusinessDiscoveryScreen from './src/BusinessDiscoveryScreen';
 import SocialDiscoveryScreen from './src/SocialDiscoveryScreen';
+import SkillIntelligenceScreen from './src/SkillIntelligenceScreen';
 import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 
 export default function App() {
@@ -14,7 +15,7 @@ export default function App() {
   const [timezone, setTimezone] = useState('Asia/Karachi');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'profile'>('discover');
+  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'intelligence' | 'profile'>('discover');
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -114,7 +115,7 @@ export default function App() {
         <Pressable onPress={() => setActiveTab('profile')} style={styles.profileButton}><Text style={styles.profileButtonText}>Profile</Text></Pressable>
       </View>
       <View style={styles.main}>
-        {activeTab === 'discover' ? <BusinessDiscoveryScreen userId={session.user.id}/> : activeTab === 'social' ? <SocialDiscoveryScreen userId={session.user.id}/> :
+        {activeTab === 'discover' ? <BusinessDiscoveryScreen userId={session.user.id}/> : activeTab === 'social' ? <SocialDiscoveryScreen userId={session.user.id}/> : activeTab === 'intelligence' ? <SkillIntelligenceScreen userId={session.user.id}/> :
           <ScrollView contentContainerStyle={styles.profileContent} keyboardShouldPersistTaps="handled">
             <Text style={styles.eyebrow}>ACCOUNT & SECURITY</Text>
             <Text style={styles.title}>Your profile</Text>
@@ -136,6 +137,7 @@ export default function App() {
       <View style={styles.bottomNav}>
         <Pressable onPress={() => setActiveTab('discover')} style={[styles.navItem, activeTab === 'discover' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'discover' && styles.navTextActive]}>Businesses</Text></Pressable>
         <Pressable onPress={() => setActiveTab('social')} style={[styles.navItem, activeTab === 'social' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'social' && styles.navTextActive]}>Social</Text></Pressable>
+        <Pressable onPress={() => setActiveTab('intelligence')} style={[styles.navItem, activeTab === 'intelligence' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'intelligence' && styles.navTextActive]}>AI Lab</Text></Pressable>
         <Pressable onPress={() => setActiveTab('profile')} style={[styles.navItem, activeTab === 'profile' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'profile' && styles.navTextActive]}>Account</Text></Pressable>
       </View>
     </View>
