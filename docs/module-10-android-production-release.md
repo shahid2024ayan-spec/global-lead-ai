@@ -24,8 +24,9 @@ Do not add Supabase service-role keys, provider API keys, or other server secret
 1. Sign in to the Expo account that will own the app.
 2. From `apps/mobile`, run `npx eas-cli@latest init` and create/link the project.
 3. Copy the resulting EAS project ID into the GitHub Actions Variable `EAS_PROJECT_ID`.
-4. Configure EAS Android production credentials. EAS can generate and manage the Android keystore; keep credentials in Expo's secure credential storage.
-5. Add the Expo access token to GitHub Actions Secrets as `EXPO_TOKEN`.
+4. In Expo project → Environment variables, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the **production** environment used by EAS Build. The GitHub Variables are only used for preflight validation; cloud builds must also receive these values from EAS.
+5. Configure EAS Android production credentials. EAS can generate and manage the Android keystore; keep credentials in Expo's secure credential storage.
+6. Add the Expo access token to GitHub Actions Secrets as `EXPO_TOKEN`.
 
 ## Build and release
 1. Open GitHub → Actions → Android Production APK → Run workflow.
