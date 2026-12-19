@@ -45,7 +45,7 @@ function makeQueries(skill: string, area: string): string[] {
     ['"hiring a"', "site:linkedin.com"],
     ['"seeking"', "site:x.com OR site:twitter.com"],
     ['"looking for"', "site:reddit.com"],
-    ['"need help with"', "site:threads.net"],
+    ['"need help with"', "site:instagram.com OR site:threads.net"],
     ['"freelance project"', "site:facebook.com"],
     ['"request for proposal"', "site:linkedin.com"],
   ];
