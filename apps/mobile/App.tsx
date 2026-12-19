@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './src/AuthScreen';
+import BusinessDiscoveryScreen from './src/BusinessDiscoveryScreen';
 import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 
-// Authenticated profile and reset-link entry point for the Expo client.
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -13,6 +13,7 @@ export default function App() {
   const [timezone, setTimezone] = useState('Asia/Karachi');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [activeTab, setActiveTab] = useState<'discover' | 'profile'>('discover');
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -23,7 +24,7 @@ export default function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
-      if (event === 'SIGNED_OUT') setRecoveryMode(false);
+      if (event === 'SIGNED_OUT') { setRecoveryMode(false); setActiveTab('discover'); }
       setLoading(false);
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
@@ -45,8 +46,7 @@ export default function App() {
           if (active && queryType === 'recovery') setRecoveryMode(true);
           return;
         }
-        const fragment = url.split('#')[1] ?? '';
-        const params = new URLSearchParams(fragment);
+        const params = new URLSearchParams(url.split('#')[1] ?? '');
         const accessToken = params.get('access_token');
         const refreshToken = params.get('refresh_token');
         if (accessToken && refreshToken) {
@@ -55,7 +55,7 @@ export default function App() {
           if (active && params.get('type') === 'recovery') setRecoveryMode(true);
         }
       } catch (err) {
-        if (active) setNotice(err instanceof Error ? err.message : 'Could not open the reset link.');
+        if (active) setNotice(err instanceof Error ? err.message : 'Could not open the account link.');
       }
     };
     Linking.getInitialURL().then(handleUrl);
@@ -107,37 +107,59 @@ export default function App() {
 
   return <SafeAreaView style={styles.safe}>
     <StatusBar barStyle="light-content"/>
-    <View style={styles.container}>
-      <Text style={styles.brand}>GLOBALLEAD <Text style={styles.accent}>AI</Text></Text>
-      <Text style={styles.eyebrow}>ACCOUNT & SECURITY</Text>
-      <Text style={styles.title}>Your profile</Text><Text style={styles.copy}>{session.user.email}</Text>
-      <View style={styles.card}>
-        <Text style={styles.label}>Display name</Text>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="#77839a" style={styles.input}/>
-        <Text style={styles.label}>Timezone</Text>
-        <TextInput value={timezone} onChangeText={setTimezone} autoCapitalize="none" placeholder="Asia/Karachi" placeholderTextColor="#77839a" style={styles.input}/>
-        <Pressable onPress={saveProfile} disabled={saving} style={styles.primary}><Text style={styles.primaryText}>{saving ? 'Saving…' : 'Save profile'}</Text></Pressable>
-        {!!notice && <Text style={styles.notice}>{notice}</Text>}
+    <View style={styles.app}>
+      <View style={styles.header}>
+        <View><Text style={styles.brand}>GLOBALLEAD <Text style={styles.accent}>AI</Text></Text><Text style={styles.account}>{session.user.email}</Text></View>
+        <Pressable onPress={() => setActiveTab('profile')} style={styles.profileButton}><Text style={styles.profileButtonText}>Profile</Text></Pressable>
       </View>
-      <View style={styles.card}>
-        <Text style={styles.label}>Account security</Text>
-        <Text style={styles.copy}>Email confirmation and password recovery are managed securely by Supabase Auth.</Text>
-        <Pressable onPress={signOut} style={styles.secondary}><Text style={styles.secondaryText}>Sign out</Text></Pressable>
+      <View style={styles.main}>
+        {activeTab === 'discover' ? <BusinessDiscoveryScreen userId={session.user.id}/> :
+          <ScrollView contentContainerStyle={styles.profileContent} keyboardShouldPersistTaps="handled">
+            <Text style={styles.eyebrow}>ACCOUNT & SECURITY</Text>
+            <Text style={styles.title}>Your profile</Text>
+            <View style={styles.card}>
+              <Text style={styles.label}>Display name</Text>
+              <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="#77839a" style={styles.input}/>
+              <Text style={styles.label}>Timezone</Text>
+              <TextInput value={timezone} onChangeText={setTimezone} autoCapitalize="none" placeholder="Asia/Karachi" placeholderTextColor="#77839a" style={styles.input}/>
+              <Pressable onPress={saveProfile} disabled={saving} style={styles.primary}><Text style={styles.primaryText}>{saving ? 'Saving…' : 'Save profile'}</Text></Pressable>
+              {!!notice && <Text style={styles.notice}>{notice}</Text>}
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.label}>Account security</Text>
+              <Text style={styles.copy}>Email confirmation and password recovery are managed securely by Supabase Auth.</Text>
+              <Pressable onPress={signOut} style={styles.secondary}><Text style={styles.secondaryText}>Sign out</Text></Pressable>
+            </View>
+          </ScrollView>}
       </View>
-      <Text style={styles.footer}>Your data is scoped to your signed-in account.</Text>
+      <View style={styles.bottomNav}>
+        <Pressable onPress={() => setActiveTab('discover')} style={[styles.navItem, activeTab === 'discover' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'discover' && styles.navTextActive]}>Discover</Text></Pressable>
+        <Pressable onPress={() => setActiveTab('profile')} style={[styles.navItem, activeTab === 'profile' && styles.navItemActive]}><Text style={[styles.navText, activeTab === 'profile' && styles.navTextActive]}>Account</Text></Pressable>
+      </View>
     </View>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#090d18' },
-  container: { flex: 1, padding: 22, paddingTop: 32, gap: 14 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 },
-  brand: { color: '#f5f7fb', fontSize: 13, fontWeight: '900', letterSpacing: 2 },
+  app: { flex: 1, backgroundColor: '#090d18' },
+  header: { minHeight: 66, paddingHorizontal: 18, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#202d42', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { color: '#f5f7fb', fontSize: 14, fontWeight: '900', letterSpacing: 1.5 },
   accent: { color: '#77e0bd' },
-  eyebrow: { color: '#77e0bd', fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginTop: 18 },
+  account: { color: '#8794aa', fontSize: 10, marginTop: 3 },
+  profileButton: { borderWidth: 1, borderColor: '#3a4b65', borderRadius: 9, paddingHorizontal: 12, paddingVertical: 8 },
+  profileButtonText: { color: '#c8d4e8', fontSize: 11, fontWeight: '700' },
+  main: { flex: 1 },
+  bottomNav: { minHeight: 55, borderTopWidth: 1, borderTopColor: '#202d42', flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 7, gap: 10 },
+  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 9 },
+  navItemActive: { backgroundColor: '#172a31' },
+  navText: { color: '#8996ab', fontSize: 12, fontWeight: '700' },
+  navTextActive: { color: '#77e0bd' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 },
   title: { color: '#f7f8fc', fontSize: 30, fontWeight: '800' },
   copy: { color: '#a8b1c5', fontSize: 13, lineHeight: 20 },
+  eyebrow: { color: '#77e0bd', fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginTop: 18 },
+  profileContent: { padding: 22, paddingTop: 30, gap: 14 },
   card: { backgroundColor: '#111a2b', borderColor: '#28364e', borderWidth: 1, borderRadius: 18, padding: 17, gap: 11 },
   label: { color: '#a8b1c5', fontSize: 12, fontWeight: '700' },
   input: { color: '#f7f8fc', backgroundColor: '#0b1220', borderColor: '#2a3952', borderWidth: 1, borderRadius: 10, padding: 13, fontSize: 14 },
@@ -146,5 +168,4 @@ const styles = StyleSheet.create({
   secondary: { borderColor: '#45536b', borderWidth: 1, borderRadius: 10, padding: 13, alignItems: 'center', marginTop: 6 },
   secondaryText: { color: '#f7f8fc', fontWeight: '700' },
   notice: { color: '#77e0bd', fontSize: 12, lineHeight: 18 },
-  footer: { color: '#77839a', fontSize: 11, marginTop: 'auto' },
 });
