@@ -4,6 +4,7 @@ module.exports = ({ config }) => {
   const expo = { ...appJson.expo, ...config };
   const projectId = process.env.EAS_PROJECT_ID;
 
+  expo.plugins = [...new Set([...(expo.plugins || []), 'expo-status-bar'])];
   expo.extra = { ...(appJson.expo.extra || {}), ...(config.extra || {}) };
   delete expo.extra.apiBaseUrl;
 
