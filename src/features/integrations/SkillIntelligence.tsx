@@ -54,13 +54,13 @@ export default function SkillIntelligence() {
 
   return <div className="page-content skill-intelligence-page">
     <div className="skill-hero">
-      <div><div className="eyebrow"><span className="eyebrow-dot"/> MODULE 04 · AI SKILL INTELLIGENCE</div>
+      <div><div className="eyebrow"><span className="eyebrow-dot"/> MODULE 05 · AI SKILL INTELLIGENCE</div>
         <h1>Turn one skill into <span className="gradient-text">a search strategy.</span></h1>
         <p>Gemini maps your service into buyer language, related offers, problem signals and ready-to-use discovery queries.</p>
       </div><div className="skill-hero-icon"><Sparkles size={34}/></div>
     </div>
     <section className="search-panel skill-input-panel">
-      <div className="panel-heading"><div className="panel-icon"><Sparkles size={19}/></div><div><h2>Build your skill profile</h2><p>Give the AI a service and a market to target.</p></div><span className="step-label">04 <span>/ 10</span></span></div>
+      <div className="panel-heading"><div className="panel-icon"><Sparkles size={19}/></div><div><h2>Build your skill profile</h2><p>Give the AI a service and a market to target.</p></div><span className="step-label">05 <span>/ 10</span></span></div>
       <form className="skill-form" onSubmit={generate}>
         <label className="field"><span>Your skill or service</span><input required minLength={2} maxLength={120} value={skill} onChange={e => setSkill(e.target.value)} placeholder="e.g. Web development"/></label>
         <label className="field"><span>Target market</span><select value={market} onChange={e => setMarket(e.target.value)}><option>Worldwide</option><option>Pakistan</option><option>United States</option><option>United Kingdom</option><option>United Arab Emirates</option><option>Canada</option><option>Australia</option><option>Germany</option><option>Saudi Arabia</option></select></label>
