@@ -102,3 +102,11 @@ Module 02 adds email/password authentication, email confirmation and password re
 - Social scores consider skill match, visible buying-intent phrases, budget signals, freshness, target market and public source URL. Business scores consider service fit, website opportunity, public contacts, profile completeness, website signals and source URL.
 - Remote job listings are explicitly classified as employment, capped at 15, and excluded from buyer-potential totals. Scores are prioritization estimates, not verified buyer intent or guaranteed conversions.
 - No service-role key is exposed to the mobile client; Edge Functions verify the user JWT and use existing RLS.
+
+
+### Module 06 — Lead enrichment & verification
+- Adds a native Android Lead Enrichment tab for the user's saved business candidates.
+- Authenticated `lead-enrichment` Edge Function checks public website HTTP status and bounded homepage HTML metadata, detects mobile viewport and basic SEO gaps, and collects publicly listed contact/social links.
+- Saves structured enrichment, contact verification metadata, a data-confidence score and source evidence under existing per-user RLS.
+- No extra API key is required. Email checks are syntax-only; mailbox delivery, phone ownership, buyer intent and visual design are not claimed as verified. Website redirects are detected but not followed.
+- See [Module 06 implementation notes](docs/module-06-lead-enrichment.md).
